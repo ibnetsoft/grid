@@ -1,0 +1,29 @@
+{
+  "name": "air-grid-p01",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3100",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 3100",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app lib",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "prebuild": "node tools/r3-build-guard.cjs"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@supabase/supabase-js": "2.93.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15",
+    "typescript": "5.9.3",
+    "@types/node": "22.7.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.2"
+  }
+}

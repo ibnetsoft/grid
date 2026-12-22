@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:'+(process.env.AIR_GRID_QA_PORT??'3100');let count=0;const check=(name,fn)=>Promise.resolve().then(fn).then(()=>{count++;console.log('PASS',name);});
+async function req(method='GET',body,token='',query='',headers={}){const result=await fetch(base+'/api/control'+query,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(token?{cookie:token}:{}),...headers},body:body?JSON.stringify(body):undefined});return {status:result.status,data:await result.json(),cookie:result.headers.get('set-cookie')?.split(';')[0]};}
+const login=async(email)=>{const r=await req('POST',{action:'login',email,password:'demo-only'});assert.equal(r.status,200);assert.ok(r.cookie);return r.cookie;};
+const config={instId:'XAU-USDT-SWAP',direction:'neutral',minPx:3450,maxPx:3750,gridNum:10,lever:1,sz:100,runType:'1'};
+await check('anonymous denied',async()=>assert.equal((await req()).status,401));
+await check('bad password denied',async()=>assert.equal((await req('POST',{action:'login',email:'demo-a@airgrid.local',password:'no'})).status,401));
+const a=await login('demo-a@airgrid.local'),b=await login('demo-b@airgrid.local'),admin=await login('admin@airgrid.local');
+await check('owner-specific listing',async()=>{assert.ok((await req('GET',undefined,a)).data.bots.every(x=>x.owner==='demo-a'));assert.ok((await req('GET',undefined,b)).data.bots.every(x=>x.owner==='demo-b'));});
+await check('admin scope',async()=>{assert.equal((await req('GET',undefined,a,'?view=admin')).status,403);assert.equal((await req('GET',undefined,admin,'?view=admin')).status,200);assert.equal((await req('POST',{action:'validate',payload:config},admin)).status,403);});
+await check('foreign origin denied',async()=>assert.equal((await req('POST',{action:'validate',payload:config},a,'',{origin:'https://example.invalid'})).status,403));
+await check('validate',async()=>assert.equal((await req('POST',{action:'validate',payload:config},a)).status,200));
+const create={action:'create',payload:config,key:'http-create-0001',confirm:true};let id;
+await check('explicit confirmation required',async()=>assert.equal((await req('POST',{...create,confirm:false},a)).status,400));
+await check('create and retry',async()=>{const r=await req('POST',create,a);assert.equal(r.status,200);id=r.data.bot.id;assert.equal((await req('POST',create,a)).data.bot.id,id);assert.equal((await req('POST',{...create,payload:{...config,sz:101}},a)).status,409);});
+await check('cross-tenant read and mutation blocked',async()=>{assert.equal((await req('GET',undefined,b,`?view=bot&id=${id}`)).status,404);assert.equal((await req('POST',{action:'stop_close',id,payload:{},key:'http-stop-00001',confirm:true},b)).status,404);});
+await check('amend TP/SL and unsupported range change',async()=>{assert.equal((await req('POST',{action:'amend_tpsl',id,payload:{tpTriggerPx:4000},key:'http-amend-0001',confirm:true},a)).data.bot.config.tpTriggerPx,4000);assert.equal((await req('POST',{action:'amend_range',id,payload:{},key:'http-range-0001',confirm:true},a)).status,403);});
+await check('keep and close residual',async()=>{assert.equal((await req('POST',{action:'stop_keep',id,payload:{},key:'http-keep-00001',confirm:true},a)).data.bot.state,'no_close_position');assert.equal((await req('POST',{action:'close_residual',id,payload:{},key:'http-close-0001',confirm:true},a)).data.bot.state,'stopped');});
+await check('logout invalidates session',async()=>{assert.equal((await req('POST',{action:'logout'},a)).status,200);assert.equal((await req('GET',undefined,a)).status,401);});
+console.log(`HTTP ${count}/${count} PASS`);

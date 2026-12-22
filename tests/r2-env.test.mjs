@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseLocalSupabase} from '../lib/local-env.ts';
+const local='http://127.0.0.1:55431',publishable='sb_publishable_fakeQAonly000000';
+const jwt=role=>['eyJhbGciOiJIUzI1NiJ9',Buffer.from(JSON.stringify({role})).toString('base64url'),'fakeSignature'].join('.');
+test('R2 Mock fallback only when both settings absent',()=>{assert.equal(parseLocalSupabase(),null);assert.throws(()=>parseLocalSupabase(local));assert.throws(()=>parseLocalSupabase(undefined,publishable));});
+test('R2 dedicated URL exact match, reject remote, credentials, alternate port',()=>{for(const url of ['https://example.supabase.co','http://localhost:55431','http://127.0.0.1:54321','http://127.0.0.1:55431/other','http://x:y@127.0.0.1:55431','http://127.0.0.1:55431?x=y'])assert.throws(()=>parseLocalSupabase(url,publishable));});
+test('R2 local public-key shapes only; reject secret and service_role',()=>{assert.deepEqual(parseLocalSupabase(local,publishable),{url:local,key:publishable});assert.equal(parseLocalSupabase(local,jwt('anon')).key,jwt('anon'));for(const key of ['sb_secret_fakeQAonly000000',jwt('service_role'),jwt('authenticated'),'random-key','bad.jwt.token'])assert.throws(()=>parseLocalSupabase(local,key));});

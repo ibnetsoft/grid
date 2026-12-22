@@ -1,0 +1,5 @@
+process.env.AIR_GRID_QA_PORT='3119'; const {spawn}=require('node:child_process');const net=require('node:net');
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3119'],{env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'},stdio:'inherit'});
+function run(cmd,args){return new Promise(resolve=>spawn(cmd,args,{stdio:'inherit'}).on('exit',resolve));}
+function ping(){return new Promise(resolve=>{const s=net.connect(3119,'127.0.0.1');s.once('connect',()=>{s.destroy();resolve(true)});s.once('error',()=>resolve(false));s.setTimeout(500,()=>{s.destroy();resolve(false)});});}
+(async()=>{try{let ready=false;for(let i=0;i<30;i++){if(await ping()){ready=true;break;}await new Promise(r=>setTimeout(r,500));}if(!ready)throw Error('server unavailable');const http=await run(process.execPath,['tests/http-check.mjs']);const browser=await run('python',['tests/browser-check.py']);process.exitCode=http||browser||0;}catch(e){console.error(e);process.exitCode=1;}finally{server.kill();}})();

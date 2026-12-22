@@ -1,0 +1,1 @@
+export default {reactStrictMode:true, ...(process.env.AIR_GRID_R2_QA_BUILD==='1'?{distDir:'.next-r2'}:{}), experimental:{cpus:2},serverExternalPackages:['@electric-sql/pglite'],poweredByHeader:false,images:{unoptimized:true}};

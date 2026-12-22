@@ -1,0 +1,52 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+import os
+base = 'http://127.0.0.1:' + os.environ.get('AIR_GRID_QA_PORT','3100')
+out = Path(__file__).resolve().parent.parent / 'test-results'
+out.mkdir(exist_ok=True)
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=r'C:\Program Files\Google\Chrome\Application\chrome.exe', headless=True)
+    page = browser.new_page(viewport={'width':1440,'height':960})
+    errors=[]
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(base)
+    page.get_by_role('button',name='로그인',exact=True).click()
+    page.get_by_role('heading',name='Futures Grid',exact=True).wait_for()
+    page.screenshot(path=str(out/'dashboard.png'),full_page=True)
+    print('PASS login + dashboard')
+    page.get_by_role('button',name='＋ 새 봇 생성',exact=True).last.click()
+    page.get_by_role('heading',name='새 Futures Grid',exact=True).wait_for()
+    page.get_by_role('button',name='NEUTRAL',exact=True).click()
+    page.get_by_role('button',name='설정 검증',exact=True).click()
+    page.get_by_text('Mock 입력 검증 완료.',exact=False).wait_for()
+    page.screenshot(path=str(out/'create.png'),full_page=True)
+    page.once('dialog', lambda d:d.accept())
+    page.get_by_role('button',name='Mock 봇 생성',exact=True).click()
+    page.get_by_role('heading',name='봇 관리').wait_for()
+    page.screenshot(path=str(out/'detail.png'),full_page=True)
+    print('PASS neutral validation + creation + details')
+    page.once('dialog', lambda d:d.accept())
+    page.get_by_role('button',name='포지션 유지 종료',exact=True).click()
+    page.get_by_role('button',name='잔여 포지션 종료',exact=True).wait_for()
+    page.once('dialog', lambda d:d.accept())
+    page.get_by_role('button',name='잔여 포지션 종료',exact=True).click()
+    page.get_by_text('종료 완료 (Mock)',exact=True).wait_for()
+    print('PASS keep + close residual')
+    page.get_by_role('button',name='로그아웃',exact=True).click()
+    page.get_by_role('button',name='admin',exact=True).click()
+    page.get_by_role('button',name='로그인',exact=True).click()
+    page.get_by_role('heading',name='관리자 현황',exact=True).wait_for()
+    page.screenshot(path=str(out/'admin.png'),full_page=True)
+    print('PASS administrator view')
+    page.get_by_role('button',name='로그아웃',exact=True).click()
+    page.set_viewport_size({'width':390,'height':844})
+    page.get_by_role('button',name='demo-b',exact=True).click()
+    page.get_by_role('button',name='로그인',exact=True).click()
+    page.get_by_role('heading',name='Futures Grid',exact=True).wait_for()
+    assert page.locator('body').evaluate('(e) => e.scrollWidth <= window.innerWidth'), 'mobile horizontal overflow'
+    page.screenshot(path=str(out/'mobile.png'),full_page=True)
+    print('PASS mobile dashboard and alternate account')
+    assert not errors,errors
+    print('BROWSER 5/5 PASS; JS errors 0')
+    browser.close()
