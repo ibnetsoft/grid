@@ -80,3 +80,6 @@ Signup collects self-reported name, phone and optional referrer. Only the confir
 
 ## Referral organization (P01 Mock)
 Reference: ibnetsoft/jmusdt main, docs/ORGANIZATION.md, db/organization.sql, src/components/organization.tsx and organization.css. Referral-only; required code at signup, immutable relationship captured by auth insert trigger, verified members only in downline, admin may inspect confirmed root trees. No placement or compensation. Existing accounts retain independent roots. Mobile fixed navigation and pan/zoom tree. Preview allowlist/email restrictions unchanged.
+
+## Independent member execution (P01 Mock)
+Controller can save a full member-specific strategy and start/stop a single member from the directory. Each start records an immutable config, investment, unique run ID, actor and time; common defaults do not amend active runs. One active run per member, replay-safe admin request keys and per-member serialization. Users can still start/stop their own approved strategy and change investment only when stopped. Legacy ON flags without a run are reset to OFF, never fabricated. No OKX requests or starting fill prices. Preview only.

@@ -1,3 +1,4 @@
+import type {MemberExecution} from './shared';
 import {AppError} from './mock';
 export const ADMIN_EMAIL='abakorea@gmail.com';
 export function memberAdmin(email:string){return email.trim().toLowerCase()===ADMIN_EMAIL;}
@@ -12,4 +13,4 @@ export function registrationProfile(input:unknown){
  if(!/^[A-F0-9]{12}$/.test(referralCode))throw new AppError(400,'유효한 12자리 추천코드를 입력해 주세요.');
  return {airgrid_name:name,airgrid_phone:phone,airgrid_referral_code:referralCode};
 }
-export type MemberRow={id:string;registeredAt:string|null;name:string|null;phone:string|null;email:string|null;confirmed:boolean;balance:number|null;investment:number|null;currentBalance:number|null;cumulativeReturn:number|null;referrer:string|null;referralCode?:string|null;enabled:boolean};
+export type MemberRow={id:string;registeredAt:string|null;name:string|null;phone:string|null;email:string|null;confirmed:boolean;balance:number|null;investment:number|null;currentBalance:number|null;cumulativeReturn:number|null;referrer:string|null;referralCode?:string|null;enabled:boolean;execution:MemberExecution};
