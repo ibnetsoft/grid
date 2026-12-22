@@ -74,3 +74,6 @@ Demo only. No trading API calls. Encrypted credential vault holds unverified Dem
 
 ## Shared strategy (P01 Mock)
 Only the verified controller can publish; members save independent investment and ON/OFF preferences. The shared version is read by all members. Legacy bot records are read-only and legacy mutation RPC permissions revoked. No native OKX calls. Preview QA allowlist remains in effect.
+
+## Member directory (P01 Mock)
+Signup collects self-reported name, phone and optional referrer. Only the confirmed strategy controller can read the member directory; indexed user fields only, no credential material. Initial/current balance and cumulative return are null until verified exchange data exists. Preview allowlist and email verification remain enabled.

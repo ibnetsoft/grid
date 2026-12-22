@@ -2,6 +2,7 @@ import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {previewEnabled,previewConfig,previewEmailAllowed} from './preview-env';
 import {AppError} from './mock';
+import {registrationProfile} from './member-profile';
 type Kind='signup'|'reset';
 type Flow={kind:Kind;email:string;expires:number;values:Record<string,string>};
 type Reset={kind:'reset';email:string;expires:number;access:string;refresh:string};
@@ -12,11 +13,11 @@ function open(token?:string){try{if(!token||token.length>3800)throw 0;const [iv,
 function sdk(values:Record<string,string>={}){const c=previewConfig();return createClient(c.url,c.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:k=>values[k]??null,setItem:(k,v)=>{values[k]=v;},removeItem:k=>{delete values[k];}}}});}
 function passwordOK(p:unknown):p is string{return typeof p==='string'&&p.length>=12&&p.length<=128;}
 export function stableOrigin(){const host=process.env.VERCEL_BRANCH_URL;if(!previewEnabled()||!host||!host.endsWith('.vercel.app'))throw new AppError(503,'이메일 인증은 Preview 브랜치 주소에서 가능합니다.');return 'https://'+host;}
-export async function startMail(kind:Kind,email:unknown,password:unknown,host:string){
+export async function startMail(kind:Kind,email:unknown,password:unknown,host:string,profile?:unknown){
  if(!previewEnabled()||stableOrigin()!=='https://'+host)throw new AppError(400,'이메일 인증은 브랜치 Preview 주소에서 진행하세요.');
  if(typeof email!=='string'||email.length>254||!previewEmailAllowed(email)||(kind==='signup'&&!passwordOK(password)))throw safeError();
  const values:Record<string,string>={},c=sdk(values),redirectTo=stableOrigin()+'/';
- const r=kind==='signup'?await c.auth.signUp({email,password:password as string,options:{emailRedirectTo:redirectTo}}):await c.auth.resetPasswordForEmail(email,{redirectTo});
+ const r=kind==='signup'?await c.auth.signUp({email,password:password as string,options:{emailRedirectTo:redirectTo,data:registrationProfile(profile)}}):await c.auth.resetPasswordForEmail(email,{redirectTo});
  if(r.error)throw new AppError(400,'이메일 발송 요청을 처리할 수 없습니다. 이메일 및 Supabase 발송 설정을 확인하세요.');
  // Do not create an app session from signup; login requires confirmed email.
  const verifier=Object.fromEntries(Object.entries(values).filter(([k])=>k.endsWith('-code-verifier')));
