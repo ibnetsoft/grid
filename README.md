@@ -71,3 +71,6 @@ node tests/supabase-local-e2e.mjs
 
 ## P01-R3 account settings extension
 Demo only. No trading API calls. Encrypted credential vault holds unverified Demo credentials, never returned by API. Signup/recovery email requires configured Supabase Redirect URL on the protected Preview branch alias.
+
+## Shared strategy (P01 Mock)
+Only the verified controller can publish; members save independent investment and ON/OFF preferences. The shared version is read by all members. Legacy bot records are read-only and legacy mutation RPC permissions revoked. No native OKX calls. Preview QA allowlist remains in effect.
