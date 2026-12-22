@@ -69,5 +69,5 @@ node tests/supabase-local-e2e.mjs
 현재 패키지 Next.js 14.2.35는 공식 보안 지원 종료 버전입니다. 로컬 전용이며 인터넷에 공개하지 않습니다. 지원 LTS 보안 업데이트와 온라인 최신 의존성 검증 전에는 운영 배포하지 않습니다. 실제 Supabase 연결과 JWT E2E는 Docker가 실행되지 않아 이번 단계에서 완료하지 못했습니다.
 
 
-## P01-R3 safety gate
-Mock only; no exchange credentials. Automatic Vercel deployment disabled. Preview requires isolated Supabase, the protected Preview environment and QA allowlist. Production disabled. The legacy anon key must reference the dedicated dev project. Local demo accounts are not valid in Preview.
+## P01-R3 account settings extension
+Demo only. No trading API calls. Encrypted credential vault holds unverified Demo credentials, never returned by API. Signup/recovery email requires configured Supabase Redirect URL on the protected Preview branch alias.
