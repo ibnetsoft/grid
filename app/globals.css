@@ -67,3 +67,5 @@ body{background:var(--bg)}button{background:#242424;border-color:#383838}input,s
  .member-table td{padding:9px}
  .member-table td[data-label="이메일"]{grid-column:1/-1}
 }
+
+.consent-panel{display:grid;gap:10px;min-width:0}.consent-doc{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}.consent-doc summary{cursor:pointer;font-weight:600;font-size:13px}.consent-body{display:grid;gap:12px;max-height:260px;overflow:auto;padding:12px 2px 2px;font-size:12px;overflow-wrap:anywhere}.consent-body p{margin-top:4px}.consent-doc .check{align-items:flex-start;font-size:12px;line-height:1.5}.consent-doc .check input{flex:none;margin-top:2px;width:16px;height:16px}.loginCard{width:min(470px,100%)}

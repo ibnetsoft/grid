@@ -10,6 +10,6 @@ export async function organization(s:Session,root:string|null,depth:number):Prom
  if(process.env.AIR_GRID_PERSISTENT_MOCK==='1')return (await pgCall<{v:OrganizationData}>(s,'select public.airgrid_referral_tree($1::uuid,$2) v',[root,depth]))[0].v;
  if(process.env.VERCEL)throw new AppError(401,'Auth required');
  if(root&&root!==s.id)throw new AppError(403,'내 조직만 조회할 수 있습니다.');
- const code=(demoAccounts.findIndex(a=>a.id===s.id)+1).toString(16).toUpperCase().padStart(12,'0');
+ const code='A'+String(demoAccounts.findIndex(a=>a.id===s.id)+1).padStart(3,'0');
  return {viewer:s.id,root:s.id,code,roots:[],truncated:false,nodes:[{id:s.id,name:s.email.split('@')[0],code,joinedAt:null,parentId:null,depth:0,hasChildren:false}]};
 }
