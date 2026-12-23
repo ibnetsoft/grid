@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import LandingIntro,{LandingFeatures} from './landing-intro';
 import {CONSENT_VERSION,MIN_PASSWORD_LENGTH,TERMS_SECTIONS,PRIVACY_SECTIONS} from '../lib/consent';
 type Tab='login'|'signup'|'reset'|'new-password';
 type Props={tab:Tab;setTab:(t:Tab)=>void;notice:string;setNotice:(s:string)=>void;busy:boolean;run:(f:()=>Promise<unknown>)=>void;call:(d?:unknown,q?:string)=>Promise<any>;onLogin:()=>Promise<unknown>;hosted:boolean;initialReferralCode:string};
@@ -7,7 +8,10 @@ export default function AuthPanel({tab,setTab,notice,setNotice,busy,run,call,onL
  const [email,setEmail]=useState(hosted?'':'demo-a@airgrid.local'),[password,setPassword]=useState(hosted?'':'demo-only'),[confirm,setConfirm]=useState(''),[name,setName]=useState(''),[phone,setPhone]=useState(''),[okxUid,setOkxUid]=useState(''),[referralCode,setReferralCode]=useState(initialReferralCode),[termsAccepted,setTermsAccepted]=useState(false),[privacyAccepted,setPrivacyAccepted]=useState(false);
  const switchTab=(t:Tab)=>{setTab(t);setNotice('');setPassword('');setConfirm('');setTermsAccepted(false);setPrivacyAccepted(false);};
  const title={login:'AIR GRID 로그인',signup:'회원가입',reset:'비밀번호 찾기','new-password':'새 비밀번호 설정'}[tab];
- return <main className="login"><section className="loginCard"><div className="brand"><i>◇</i> AIR<span>GRID</span></div><div className="tag">DEMO · MOCK</div><h1>{title}</h1>
+ const openAuth=(t:Tab)=>{if(t!==tab)switchTab(t);window.requestAnimationFrame(()=>document.getElementById('air-auth')?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));};
+ return <div id="home" className="air-landing">
+ <header className="air-public-header"><a className="air-wordmark" href="#home" aria-label="AIR GRID 홈"><span className="air-mark" aria-hidden="true"><i/><i/><i/><i/></span><strong>AIR<span>GRID</span></strong></a><nav aria-label="서비스 메뉴"><a href="#features">서비스 소개</a><a href="#connect">이용 방법</a></nav><div className="air-header-actions"><button type="button" aria-label="로그인 화면 열기" className="air-nav-login" onClick={()=>openAuth('login')}>로그인</button><button type="button" aria-label="회원가입 화면 열기" className="air-nav-join" onClick={()=>openAuth('signup')}>회원가입</button></div></header>
+ <main className="air-public-main"><div className={'air-hero '+(tab!=='login'?'air-hero-auth':'')}><LandingIntro onJoin={()=>openAuth('signup')}/><section className="loginCard air-auth-card" id="air-auth" aria-label={title}><div className="air-auth-heading"><span className="air-auth-context"><span/> AIR GRID 계정</span><h1>{title}</h1></div>
  <p>{tab==='signup'?'이메일 인증 후 이용할 수 있습니다.':tab==='reset'?'가입하신 이메일로 재설정 링크를 보내드립니다.':tab==='new-password'?'새 비밀번호를 설정해 주세요.':'이메일과 비밀번호를 입력하세요.'}</p>
  <form onSubmit={e=>{e.preventDefault();run(async()=>{
  if(tab==='login'){await call({action:'login',email,password});await onLogin();return;}
@@ -26,5 +30,5 @@ export default function AuthPanel({tab,setTab,notice,setNotice,busy,run,call,onL
  {(tab==='login'||tab==='signup')&&<a className="okx-join" href="https://okx.com/join/55279180" target="_blank" rel="noopener noreferrer sponsored"><svg role="img" aria-label="OKX" viewBox="0 0 33 9" width="72" height="20" fill="currentColor"><path d="M0 0h9v9H0z M3 3v3h3V3z" fillRule="evenodd"/><path d="M12 0h3v3h3v3h-3v3h-3z M18 0h3v3h-3z M18 6h3v3h-3z M24 0h3v3h-3z M30 0h3v3h-3z M27 3h3v3h-3z M24 6h3v3h-3z M30 6h3v3h-3z"/></svg><span>OKX 회원가입</span><small>추천 링크 ↗</small></a>}
  {!hosted&&tab==='login'&&<div className="demochoices">{['demo-a','demo-b','admin','controller'].map(x=><button key={x} onClick={()=>{setEmail(x==='controller'?'abakorea@gmail.com':x+'@airgrid.local');setPassword('demo-only');}}>{x}</button>)}</div>}
  {hosted&&(tab==='signup'||tab==='reset')&&<p className="muted">인증 메일은 가입을 요청한 동일 브라우저에서 열어주세요. Preview 허용 이메일만 이용 가능합니다.</p>}
- {notice&&<div role="alert" className="alert">{notice}</div>}</section></main>;
+ {notice&&<div role="alert" className="alert">{notice}</div>}</section></div><LandingFeatures/></main><footer className="air-public-footer"><a className="air-wordmark" href="#home">AIR<span>GRID</span></a><p>OKX 연동 Demo 전용 서비스 · 실거래 차단</p><small>AIR GRID는 OKX 거래소 자체가 아닙니다.</small></footer></div>;
 }
