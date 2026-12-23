@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://grid-git-codex-air-grid-p01-r3-kimseddang.vercel.app/",
+      "statusCode": 302
+    }
+  ]
+}
