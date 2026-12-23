@@ -23,5 +23,20 @@ test('Demo directory reflects actual run, mock separation, stale balance and ame
  await assert.rejects(as(admin,"select private.demo_native_enqueue($1,$2,'amend_grid',null,null,1) v",[member,randomUUID()]),/INVALID_COMMAND/);
  await db.query("update private.demo_worker_balance set updated_at=now()-interval '3 minutes' where owner_id=$1",[member]);
  const stale=(await as(admin,'select public.airgrid_member_directory() v')).find(x=>x.id===member);assert.equal(stale.cumulativeReturn,null);assert.equal(stale.demoConnected,false);
+ // New registrations require a self-reported OKX UID; legacy accounts remain readable.
+ await load('20261223031000_p03_referral_consent.sql');
+ await load('20261223062519_p05_okx_uid_signup.sql');
+ const code=(await db.query('select referral_code from private.member_network where user_id=$1',[admin])).rows[0].referral_code;
+ const id=randomUUID(),meta={airgrid_name:'UID Test',airgrid_phone:'010-0000-0000',airgrid_referral_code:code,airgrid_terms_accepted:true,airgrid_privacy_accepted:true,airgrid_terms_version:'2026-12-23-demo-v2',airgrid_privacy_version:'2026-12-23-demo-v2'};
+ const add=(value)=>db.query("insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,'uid-test@example.test',now(),$2)",[id,value]);
+ await assert.rejects(add(meta),/OKX_UID_REQUIRED/);
+ await assert.rejects(add({...meta,airgrid_okx_uid:'abc'}),/OKX_UID_REQUIRED/);
+ await assert.rejects(add({...meta,airgrid_okx_uid:12345}),/OKX_UID_REQUIRED/);
+ await add({...meta,airgrid_okx_uid:'0012345678901234567890'});
+ const updated=await as(admin,'select public.airgrid_member_directory() v');
+ assert.equal(updated.find(x=>x.id===id).okxUid,'0012345678901234567890');
+ assert.equal(updated.find(x=>x.id===member).okxUid,null);
+ await assert.rejects(as(id,'select public.airgrid_member_directory() v'),/ADMIN_REQUIRED/);
+ assert.equal((await db.query('select privacy_version from private.member_consents where user_id=$1',[id])).rows[0].privacy_version,'2026-12-23-demo-v2');
  }finally{await db.close();}
 });
